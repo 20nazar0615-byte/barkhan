@@ -5,11 +5,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: 17}
       - uses: gradle/actions/setup-gradle@v4
         with: {gradle-version: 8.11.1}
-      - run: unzip -o Barkhan-v2.zip
+      - run: |
+          f=$(for z in *.zip; do echo "$(git log -1 --format=%ct -- "$z") $z"; done | sort -rn | head -1 | cut -d' ' -f2-)
+          unzip -o "$f"
       - run: gradle -p BarkhanAndroid assembleDebug
       - uses: actions/upload-artifact@v4
         with:
